@@ -75,6 +75,9 @@ export function renderSite(content, base = "", { noindex = false, assetVersion =
       })
       .filter(Boolean);
 
+  // その店舗だけの募集要項（recruitConditions）があれば、標準・共通の募集内容より優先する
+  const ownConditions = (shop) => shop.recruitConditions?.groups?.some((g) => g.rows?.some((r) => r.value));
+
   // 直前に描いたパンくずを覚えておき、layout がそのページの構造化データにする
   let lastTrail = null;
   const breadcrumb = (trail) =>
@@ -559,7 +562,13 @@ ${applyBlock()}`,
           ? ld({
               "@type": "JobPosting",
               title: "美容師・スタイリスト（業務委託）",
-              description: rowsHtml(shop.recruitStandard && recruit.conditionsStandard ? recruit.conditionsStandard.groups.flatMap((g) => g.rows) : recruit.conditions.rows),
+              description: rowsHtml(
+                ownConditions(shop)
+                  ? shop.recruitConditions.groups.flatMap((g) => g.rows || [])
+                  : shop.recruitStandard && recruit.conditionsStandard
+                  ? recruit.conditionsStandard.groups.flatMap((g) => g.rows)
+                  : recruit.conditions.rows
+              ),
               datePosted: recruit.postedDate,
               employmentType: "CONTRACTOR",
               hiringOrganization: organization,
@@ -594,7 +603,14 @@ ${applyBlock()}`,
 </section>
 <section class="section section--tint">
   <div class="wrap wrap--narrow">${
-    shop.recruitStandard && recruit.conditionsStandard
+    ownConditions(shop)
+      ? `${heading("Requirements", shop.recruitConditions.heading || recruit.conditionsStandard?.heading || "募集要項")}${
+          shop.recruitConditions.note ? `<p class="note center">${br(shop.recruitConditions.note)}</p>` : ""
+        }${shop.recruitConditions.groups
+          .filter((g) => g.rows?.some((r) => r.value))
+          .map((g) => `<section class="spec-group"><h3 class="spec-group__title">${esc(g.heading)}</h3>${table(g.rows)}</section>`)
+          .join("")}`
+      : shop.recruitStandard && recruit.conditionsStandard
       ? `${heading("Requirements", recruit.conditionsStandard.heading)}${recruit.conditionsStandard.groups
           .map((g) => `<section class="spec-group"><h3 class="spec-group__title">${esc(g.heading)}</h3>${table(g.rows)}</section>`)
           .join("")}`
