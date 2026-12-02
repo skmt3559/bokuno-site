@@ -134,6 +134,7 @@ export function renderSite(content, base = "", { noindex = false, assetVersion =
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="google-site-verification" content="vJp4PCvkFp2An6q3nOr9FZsiiV8oMoQMJjWhzHnpfEo" />
 <title>${esc(pageTitle)}</title>
 <meta name="description" content="${esc(description || site.description)}">
 ${noindex || site.noindex ? '<meta name="robots" content="noindex, nofollow">' : ""}
