@@ -13,12 +13,14 @@ if (btn && menu) {
   window.matchMedia("(min-width: 960px)").addEventListener("change", () => setOpen(false));
 }
 
-// トップの動画は、ページの表示が終わってから読み込む（最初の表示を速くするため）。通信量節約の設定の人には流さない
+// トップの動画。最初は1コマ目の静止画を出しておき、静止画が表示されたら動画を読み込み始め、
+// 実際に映像が流れ始めた瞬間に静止画の上へふわっと重ねる（切り替わりでカクッとしないように）。
+// iPhone の Safari は、音なし・画面内再生・自動再生の指定がそろっていないと動画を自動で流さない。
+// 低電力モードなどで自動再生を断られたときは、画面に最初に触れたときに再生し直す。通信量節約の設定の人には流さない
 const heroVideo = document.querySelector("video[data-src]");
 if (heroVideo) {
   const connection = navigator.connection || {};
-  // iPhone の Safari は、音なし・画面内再生・自動再生の指定がそろっていないと動画を自動で流さない。
-  // 低電力モードなどで自動再生を断られたときは、画面に最初に触れたときに再生し直す
+  const poster = heroVideo.parentElement.querySelector(".hero__poster");
   const play = () => heroVideo.play().catch(() => {});
   const retryOnTouch = () => {
     const once = () => {
@@ -27,6 +29,17 @@ if (heroVideo) {
     };
     ["touchend", "click"].forEach((type) => document.addEventListener(type, once, { capture: true, passive: true }));
   };
+  // 映像の最初のコマが本当に描かれてから重ねる（playing の合図だけでは、まだ前のコマのことがある）
+  const reveal = () => {
+    if (heroVideo.classList.contains("is-playing")) return;
+    const show = () => heroVideo.classList.add("is-playing");
+    if (heroVideo.requestVideoFrameCallback) heroVideo.requestVideoFrameCallback(() => show());
+    else {
+      const check = () => (heroVideo.currentTime > 0.05 ? show() : requestAnimationFrame(check));
+      check();
+    }
+  };
+  heroVideo.addEventListener("playing", reveal);
   const start = () => {
     if (connection.saveData || /2g/.test(connection.effectiveType || "")) return;
     heroVideo.muted = true;
@@ -38,15 +51,19 @@ if (heroVideo) {
     heroVideo.setAttribute("webkit-playsinline", "");
     heroVideo.preload = "auto";
     heroVideo.src = heroVideo.dataset.src;
-    heroVideo.load();
     heroVideo.play().catch(retryOnTouch);
   };
+  // 静止画（最初に見える大きな画像）が出たらすぐ読み込みを始める。ページ全体の読み込み完了までは待たない
+  const begin = () => requestAnimationFrame(() => setTimeout(start, 0));
+  if (!poster || poster.complete) begin();
+  else {
+    poster.addEventListener("load", begin, { once: true });
+    poster.addEventListener("error", begin, { once: true });
+  }
   // 別のタブから戻ってきたときなどに止まっていたら、また流す
   document.addEventListener("visibilitychange", () => {
     if (!document.hidden && heroVideo.src && heroVideo.paused) play();
   });
-  if (document.readyState === "complete") start();
-  else window.addEventListener("load", start, { once: true });
 }
 
 // ヘッダー：少しスクロールしたら影をつける

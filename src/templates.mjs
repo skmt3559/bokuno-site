@@ -226,7 +226,9 @@ ${body}
   </div>
   ${
     home.hero.video
-      ? `<div class="photo hero__photo"><video data-src="${esc(url(home.hero.video))}"${home.hero.image ? ` poster="${esc(url(home.hero.image))}"` : ""} muted loop playsinline preload="none" aria-label="サロンのイメージ動画"></video></div>`
+      ? `<div class="photo hero__photo hero__photo--video">${
+          home.hero.image ? `<img class="hero__poster" src="${esc(url(home.hero.image))}" alt="" fetchpriority="high" decoding="async">` : ""
+        }<video data-src="${esc(url(home.hero.video))}" muted loop playsinline preload="none" aria-label="サロンのイメージ動画"></video></div>`
       : photo(home.hero.image, "サロンのイメージ", "hero__photo")
   }
 </section>
