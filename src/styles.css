@@ -1816,3 +1816,26 @@ main:has(.sticky-reserve) {
 .form textarea {
   border-radius: 0;
 }
+
+/* ---- トップの動画と背景色つきの区画を、画面の端から端まで広げる（2026-12） ---- */
+.hero,
+.section--tint {
+  margin-inline: 0;
+}
+.section--tint > .wrap {
+  width: min(100% - var(--gutter) * 2, 1120px);
+}
+.section--tint > .wrap--narrow {
+  width: min(100% - var(--gutter) * 2, 760px);
+}
+@media (min-width: 960px) {
+  .section--tint > .wrap {
+    width: min(100% - var(--gutter) * 2, 1120px);
+  }
+  .section--tint > .wrap--narrow {
+    width: min(100% - var(--gutter) * 2, 760px);
+  }
+  .hero__text {
+    padding-left: max(var(--gutter), calc((100vw - 1120px) / 2));
+  }
+}
