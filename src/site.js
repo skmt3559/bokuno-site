@@ -17,11 +17,34 @@ if (btn && menu) {
 const heroVideo = document.querySelector("video[data-src]");
 if (heroVideo) {
   const connection = navigator.connection || {};
+  // iPhone の Safari は、音なし・画面内再生・自動再生の指定がそろっていないと動画を自動で流さない。
+  // 低電力モードなどで自動再生を断られたときは、画面に最初に触れたときに再生し直す
+  const play = () => heroVideo.play().catch(() => {});
+  const retryOnTouch = () => {
+    const once = () => {
+      play();
+      ["touchend", "click"].forEach((type) => document.removeEventListener(type, once, true));
+    };
+    ["touchend", "click"].forEach((type) => document.addEventListener(type, once, { capture: true, passive: true }));
+  };
   const start = () => {
     if (connection.saveData || /2g/.test(connection.effectiveType || "")) return;
+    heroVideo.muted = true;
+    heroVideo.defaultMuted = true;
+    heroVideo.playsInline = true;
+    heroVideo.autoplay = true;
+    heroVideo.setAttribute("muted", "");
+    heroVideo.setAttribute("playsinline", "");
+    heroVideo.setAttribute("webkit-playsinline", "");
+    heroVideo.preload = "auto";
     heroVideo.src = heroVideo.dataset.src;
-    heroVideo.play().catch(() => {});
+    heroVideo.load();
+    heroVideo.play().catch(retryOnTouch);
   };
+  // 別のタブから戻ってきたときなどに止まっていたら、また流す
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden && heroVideo.src && heroVideo.paused) play();
+  });
   if (document.readyState === "complete") start();
   else window.addEventListener("load", start, { once: true });
 }

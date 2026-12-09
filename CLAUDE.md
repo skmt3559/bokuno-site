@@ -9,7 +9,7 @@
 - 店舗の一覧・個別ページ・求人ページは `content/shops.json` から同じ型で生成する。店舗ごとに HTML を手書きしない。
 - 都道府県を増やすときは `content/site.json` の `prefectureOrder` にも追加する（無いとビルドが止まる）。
 - リンクは必ず `url()` を通す（GitHub Pages のサブパス配信に対応するため）。
-- お問い合わせフォームは見た目のみ。依頼があるまで送信先を付けない。
+- お問い合わせフォームは本番（ロリポップ）の `public/inquiry/send.php` で info@ 宛に送信する。GitHub Pages など PHP が動かない場所では送れない。
 - 変更後は `node build.mjs` が通ることと、`npm run dev` でスマホ幅（375px）と PC 幅の表示を確認する。
 - `editor/` は手動編集用の画面（`/__editor/`、`npm run dev` のときだけ動く）。`content/*.json` をそのままフォームにしているので、
   `content/` にキーを足したら `editor/editor.js` の `LABELS` / `SECTIONS` に日本語の名前を足す。公開物（`dist/`）には入れない。
