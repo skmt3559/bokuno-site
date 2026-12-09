@@ -1805,3 +1805,14 @@ main:has(.sticky-reserve) {
     transform: none;
   }
 }
+
+/* ---- 角の丸み：ボタン類だけ丸く、写真・区画・枠・入力欄などは四角に（2026-12） ---- */
+:root {
+  --radius: 0;
+  --radius-lg: 0;
+}
+.course__label,
+.form input,
+.form textarea {
+  border-radius: 0;
+}
